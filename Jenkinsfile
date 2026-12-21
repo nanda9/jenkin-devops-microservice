@@ -19,6 +19,15 @@ pipeline {
 				echo "Integration Test"
 			}
 		}
-	}
+	} post {
+		always {
+			echo "I'm Awesome! I run Always"
+		}
+		success {
+			echo " I run when you are Successful"
+		}
+		failure {
+			echo " I run when you are Fail"
+		}
 }
 
