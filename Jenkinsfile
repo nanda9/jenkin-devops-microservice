@@ -9,11 +9,12 @@ pipeline {
 
 
     stages {
-        stage('Build') {
+        stage('Checkout') {
             steps {
                 
 				sh 'mvn --version'
 				sh 'docker --version'
+				echo "Checkout"
 				echo "Build"
 				echo "PATH: ${env.PATH}"
 				echo "BUILD_NUMBER: ${env.BUILD_NUMBER}"
@@ -21,19 +22,31 @@ pipeline {
 				echo "JOB_NAME: ${env.JOB_NAME}"
 				echo "BUILD_TAG: ${env.BUILD_TAG}"
 				echo "BUILD_URL: ${env.BUILD_URL}"
+			}
+		}
+
+		stage('Compile') {
+			steps {
+				sh "mvn clean compile"
+			}
+		}
+
+		stage('Build') {
+			steps {
+				sh "mvn clean package"
 
             }
         }
 
         stage('Test') {
             steps {
-                echo "Test"
+                sh "mvn test"
             }
         }
 
         stage('Integration Test') {
             steps {
-                echo "Integration Test"
+                sh "mvn integration-test"
             }
         }
     }
