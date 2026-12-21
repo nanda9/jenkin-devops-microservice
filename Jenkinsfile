@@ -1,52 +1,51 @@
+
 pipeline {
     agent any
 
-	environment {
-		dockerHome = tool "myDocker"
-		mavenHome = tool "myMaven"
-		PATH = "${dockerHome}/bin:${mavenHome}/bin:${env.PATH}"
-	}
-
+    environment {
+        dockerHome = tool "myDocker"
+        mavenHome = tool "myMaven"
+        PATH = "${dockerHome}/bin:${mavenHome}/bin:${env.PATH}"
+    }
 
     stages {
+
         stage('Checkout') {
             steps {
-                
-				sh 'mvn --version'
-				sh 'docker --version'
-				echo "Checkout"
-				echo "Build"
-				echo "PATH: ${env.PATH}"
-				echo "BUILD_NUMBER: ${env.BUILD_NUMBER}"
-				echo "BUILD_ID: ${env.BUILD_ID}"
-				echo "JOB_NAME: ${env.JOB_NAME}"
-				echo "BUILD_TAG: ${env.BUILD_TAG}"
-				echo "BUILD_URL: ${env.BUILD_URL}"
-			}
-		}
+                sh 'mvn --version'
+                sh 'docker --version'
 
-		stage('Compile') {
-			steps {
-				sh "mvn clean compile"
-			}
-		}
+                echo "Checkout"
+                echo "Build"
 
-		stage('Build') {
-			steps {
-				sh "mvn clean package"
-
+                echo "PATH: ${env.PATH}"
+                echo "BUILD_NUMBER: ${env.BUILD_NUMBER}"
+                echo "BUILD_ID: ${env.BUILD_ID}"
+                echo "JOB_NAME: ${env.JOB_NAME}"
+                echo "BUILD_TAG: ${env.BUILD_TAG}"
+                echo "BUILD_URL: ${env.BUILD_URL}"
             }
         }
 
-        stage('Test') {
+        stage('Build Docker Image') {
             steps {
-                sh "mvn test"
+                sh """
+                    docker build -t nandadocker23/currency-exchange-devops:${env.BUILD_TAG} .
+                """
             }
         }
 
-        stage('Integration Test') {
+        stage('Push Docker Image') {
             steps {
-                sh "mvn integration-test"
+                script {
+                    docker.withRegistry('', 'DockerHub') {
+                        def dockerImage = docker.image(
+                            "nandadocker23/currency-exchange-devops:${env.BUILD_TAG}"
+                        )
+
+                        dockerImage.push()
+                    }
+                }
             }
         }
     }
