@@ -29,5 +29,5 @@ pipeline {
 		failure {
 			echo " I run when you are Fail"
 		}
+	}
 }
-
